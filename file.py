@@ -10,9 +10,14 @@ def create_directory(directory):
         print(f"Directory {directory} created.")
         return True
 
+    except FileExistsError:
+
+        print(f"Directory {directory} already exists.")
+        return True
+
     except Exception as e:
 
-        print(f"Directory {directory} already exists.\n{e}")
+        print(f"Error creating directory {directory}: {e}")
         return False
 
 
@@ -22,7 +27,7 @@ def list_files(directory, ext):
 
     import os
 
-    files = [f"{directory}\\{file}" for file in os.listdir(directory) if file.endswith(f"\"{ext}\"")]
+    files = [os.path.join(directory, file) for file in os.listdir(directory) if file.endswith(f".{ext}")]
 
     return files
 
@@ -70,14 +75,15 @@ def copy_unpackaged(twb, directory):
     """
 
     import shutil
+    import os
 
     try:
 
         for src in twb:
 
-            dst = src.split("\\")[-1]
+            dst = os.path.basename(src)
 
-            shutil.copyfile(src, f"{directory}\\{dst}")
+            shutil.copyfile(src, os.path.join(directory, dst))
 
         return True
 

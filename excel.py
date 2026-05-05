@@ -38,7 +38,7 @@ def summarize_excel(directory):
     """Combine Excel files into one file and remove duplicates
     """
 
-    from files import list_files
+    from file import list_files
     import pandas as pd
 
     df = pd.DataFrame()

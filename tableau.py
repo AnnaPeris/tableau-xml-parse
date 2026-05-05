@@ -45,8 +45,10 @@ def extract_fields(datasource):
                 if column.attrib["hidden"]:
                     hidden = True
  
-                except:
+                else:
                     hidden = False
+            except:
+                hidden = False
     
             try:
 
@@ -56,7 +58,7 @@ def extract_fields(datasource):
 
                 calc = None
 
-            fields.append(name, hidden, role, datatype, calc)
+            fields.append([name, hidden, role, datatype, calc])
 
         except Exception:
 
@@ -69,22 +71,21 @@ def process_workbooks(twb):
     """Extract fields from Tableau Workbook
     """
 
-    from files import to_df, to_excel
+    from excel import to_df, to_excel
+    import os
 
-    for file in twb:
+    datasources = get_datasources(twb)
 
-        datasources = get_datasources(file)
+    for i, datasource in enumerate(datasources):
 
-        for i, datasource in enumerate(datasources):
+        try:
 
-            try:
+            sheet, fields = extract_fields(datasource)
+            df = to_df(fields)
+            df["file"] = os.path.basename(twb)
+            print(f"{sheet} has {df.shape[0]:,} fields")
+            to_excel(df, f"Fields/fields{i:03d}.xlsx", sheet)
 
-                sheet, fields = extract_fields(datasource)
-                df = to_df(fields)
-                df["file"] = file.split("\\")[-1:]
-                print(f"{sheet} has {df.shape[0]:,} fields")
-                to_excel(df, "fields{i:0>3}.xlsx", sheet)
-
-            except Exception as e:
-                print(e)
-                pass
+        except Exception as e:
+            print(e)
+            pass
